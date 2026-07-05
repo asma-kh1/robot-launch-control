@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Countdown to Liftoff 🚀</title>
+<style>
+  /* =========================================================
+     DESIGN TOKENS
+     A soft "twilight nebula" palette instead of flat black
+     space, paired with a friendly rounded robot + rocket duo
+     built entirely from CSS shapes (no images / no SVG).
+  ========================================================= */
+  :root{
+    --bg-top:      #1b1140;
+    --bg-mid:      #2c1a52;
+    --bg-bottom:   #4a2360;
+
+    --glass:       rgba(255,255,255,0.07);
+    --glass-border:rgba(255,255,255,0.22);
+
+    --text-main:   #f6f1ff;
+    --text-soft:   #cdbdf0;
+
+    --pink:        #ff9ecf;
+    --gold:        #ffd97d;
+    --mint:        #7ef9d2;
+    --coral:       #ff7a7a;
+
+    --flame-1:     #ffd97d;
+    --flame-2:     #ff9ecf;
+    --flame-3:     #ff5e7a;
+
+    --font-friendly: -apple-system, "Segoe UI", "Trebuchet MS", Verdana, system-ui, sans-serif;
+    --font-digital:  "Courier New", ui-monospace, Consolas, monospace;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    height:100%;
+    margin:0;
+    font-family: var(--font-friendly);
+    color: var(--text-main);
+    overflow-x:hidden;
+  }
+
+  body{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    background: radial-gradient(ellipse at top, var(--bg-mid), var(--bg-top) 60%),
+                linear-gradient(to bottom, transparent 40%, var(--bg-bottom));
+    position:relative;
+  }
+
+  /* =========================================================
+     STARFIELD  (small divs sprinkled + twinkle animation)
+  ========================================================= */
+  #stars{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+  }
+  .star{
+    position:absolute;
+    background: var(--text-main);
+    border-radius:50%;
+    animation: twinkle 3s ease-in-out infinite;
+    opacity:0.6;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:0.2; transform:scale(0.8); }
+    50%{ opacity:1; transform:scale(1.15); }
+  }
+
+  /* soft drifting nebula glow, purely decorative */
+  .nebula{
+    position:fixed;
+    width:520px; height:520px;
+    border-radius:50%;
+    filter:blur(90px);
+    opacity:0.35;
+    z-index:0;
+    pointer-events:none;
+  }
+  .nebula.one{ background:var(--pink); top:-120px; left:-120px; }
+  .nebula.two{ background:var(--mint); bottom:-160px; right:-140px; }
+
+  /* =========================================================
+     MAIN GLASS CARD
+  ========================================================= */
+  .card{
+    position:relative;
+    z-index:2;
+    width:100%;
+    max-width:460px;
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    border-radius:28px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    padding:28px 26px 32px;
+    text-align:center;
+  }
+
+  h1{
+    margin:0 0 4px;
+    font-size:1.5rem;
+    letter-spacing:0.5px;
+  }
+  .subtitle{
+    margin:0 0 18px;
+    color:var(--text-soft);
+    font-size:0.9rem;
+  }
+
+  /* =========================================================
+     LAUNCH SCENE : pad, rocket, flame, smoke, robot
+  ========================================================= */
+  .scene{
+    position:relative;
+    height:210px;
+    margin-bottom:14px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    overflow:hidden; /* rocket flies up and disappears past the top */
+  }
+
+  /* launch pad */
+  .pad{
+    position:absolute;
+    bottom:0;
+    left:50%;
+    transform:translateX(-50%);
+    width:160px;
+    height:14px;
+    background:linear-gradient(to bottom, #6b5b95, #453a63);
+    border-radius:6px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.4);
+    z-index:1;
+  }
+  .pad::before, .pad::after{
+    content:"";
+    position:absolute;
+    bottom:-16px;
+    width:8px; height:20px;
+    background:#453a63;
+    border-radius:2px;
+  }
+  .pad::before{ left:20px; }
+  .pad::after{ right:20px; }
+
+  /* ---- Robot assistant (all CSS shapes) ---- */
+  .robot{
+    position:absolute;
+    bottom:14px;
+    left:calc(50% - 95px);
+    width:46px;
+    height:64px;
+    z-index:3;
+    animation: robotBob 2.4s ease-in-out infinite;
+  }
+  @keyframes robotBob{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-4px); }
+  }
+  .robot .head{
+    width:34px; height:28px;
+    margin:0 auto;
+    background: linear-gradient(#eaf6ff, #cfe7ff);
+    border-radius:10px;
+    position:relative;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.08);
+  }
+  .robot .antenna{
+    position:absolute;
+    top:-10px; left:50%;
+    width:3px; height:10px;
+    background:#cfe7ff;
+    transform:translateX(-50%);
+  }
+  .robot .antenna::after{
+    content:"";
+    position:absolute;
+    top:-6px; left:50%;
+    width:7px; height:7px;
+    background:var(--gold);
+    border-radius:50%;
+    transform:translateX(-50%);
+    box-shadow:0 0 8px var(--gold);
+    animation: blinkDot 1.6s ease-in-out infinite;
+  }
+  @keyframes blinkDot{
+    0%,100%{ opacity:1; } 50%{ opacity:0.3; }
+  }
+  .robot .eye{
+    position:absolute;
+    top:11px;
+    width:6px; height:6px;
+    border-radius:50%;
+    background:#33507a;
+  }
+  .robot .eye.l{ left:8px; }
+  .robot .eye.r{ right:8px; }
+  .robot .body{
+    width:38px; height:26px;
+    margin:2px auto 0;
+    background:linear-gradient(#d8ecff, #b7d9f5);
+    border-radius:8px;
+    position:relative;
+  }
+  .robot .body::after{ /* little screen light */
+    content:"";
+    position:absolute;
+    left:50%; top:6px;
+    width:14px; height:8px;
+    background:var(--mint);
+    border-radius:3px;
+    transform:translateX(-50%);
+    opacity:0.85;
+  }
+  .robot .arm{
+    position:absolute;
+    top:30px;
+    width:5px; height:16px;
+    background:#b7d9f5;
+    border-radius:3px;
+  }
+  .robot .arm.left{ left:-3px; transform-origin:top center; }
+  .robot .arm.right{
+    right:-3px;
+    transform-origin: top center;
+    animation: wave 1.8s ease-in-out infinite;
+  }
+  @keyframes wave{
+    0%,100%{ transform:rotate(0deg); }
+    50%{ transform:rotate(-35deg); }
+  }
+
+  /* ---- Rocket (all CSS shapes) ---- */
+  .rocket-wrap{
+    position:absolute;
+    bottom:14px;
+    left:calc(50% + 10px);
+    transform:translateX(-50%);
+    z-index:2;
+    transition: transform 2.4s cubic-bezier(.2,.65,.4,1), opacity 0.6s ease 1.8s;
+  }
+  .rocket-wrap.launching{
+    transform:translateX(-50%) translateY(-520px);
+  }
+  .rocket-wrap.hidden-after{
+    opacity:0;
+  }
+
+  .rocket{
+    position:relative;
+    width:44px;
+    height:100px;
+  }
+  .rocket .nose{
+    width:0; height:0;
+    border-left:22px solid transparent;
+    border-right:22px solid transparent;
+    border-bottom:32px solid var(--coral);
+    border-radius:6px 6px 0 0;
+  }
+  .rocket .hull{
+    width:44px; height:56px;
+    background:linear-gradient(180deg, #fdfdff, #dfe6f5);
+    border-radius:8px 8px 4px 4px;
+    position:relative;
+    box-shadow: inset -6px 0 8px rgba(0,0,0,0.08);
+  }
+  .rocket .window{
+    position:absolute;
+    top:12px; left:50%;
+    transform:translateX(-50%);
+    width:18px; height:18px;
+    background: radial-gradient(circle at 35% 35%, #eafcff, #7ec8e3 70%);
+    border:3px solid #557799;
+    border-radius:50%;
+  }
+  .rocket .fin{
+    position:absolute;
+    bottom:-2px;
+    width:0; height:0;
+    border-top:22px solid transparent;
+  }
+  .rocket .fin.left{
+    left:-16px;
+    border-right:18px solid var(--pink);
+    border-bottom:0;
+  }
+  .rocket .fin.right{
+    right:-16px;
+    border-left:18px solid var(--pink);
+  }
+
+  /* flame — grows and brightens as countdown nears zero */
+  .flame{
+    position:absolute;
+    bottom:-18px;
+    left:50%;
+    transform:translateX(-50%);
+    width:20px; height:18px;
+    border-radius:0 0 50% 50%;
+    background: linear-gradient(180deg, var(--flame-1), var(--flame-2));
+    opacity:0;
+    transition: width 0.4s ease, height 0.4s ease, opacity 0.3s ease;
+    filter: blur(0.3px);
+  }
+  .flame.small{
+    opacity:0.85;
+    width:16px; height:16px;
+    animation: flicker 0.3s infinite alternate;
+  }
+  .flame.medium{
+    opacity:0.95;
+    width:22px; height:28px;
+    background: linear-gradient(180deg, var(--flame-1), var(--flame-3));
+    animation: flicker 0.22s infinite alternate;
+  }
+  .flame.large{
+    opacity:1;
+    width:30px; height:44px;
+    background: linear-gradient(180deg, #fff3c4, var(--flame-1) 40%, var(--flame-3));
+    animation: flicker 0.14s infinite alternate;
+  }
+  @keyframes flicker{
+    from{ transform:translateX(-50%) scaleY(1) scaleX(1); }
+    to{ transform:translateX(-50%) scaleY(1.12) scaleX(0.9); }
+  }
+
+  /* smoke puffs, spawned by JS, pure CSS shapes */
+  .smoke{
+    position:absolute;
+    bottom:10px;
+    border-radius:50%;
+    background: rgba(255,255,255,0.5);
+    pointer-events:none;
+    animation: smokeRise 1.6s ease-out forwards;
+    z-index:1;
+  }
+  @keyframes smokeRise{
+    0%{ opacity:0.55; transform:translate(0,0) scale(0.6); }
+    100%{ opacity:0; transform:translate(var(--drift,0px), -70px) scale(1.6); }
+  }
+
+  /* confetti / sparkles after liftoff */
+  .confetti{
+    position:fixed;
+    top:-20px;
+    width:8px; height:8px;
+    border-radius:2px;
+    z-index:5;
+    pointer-events:none;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall{
+    to{ transform: translateY(110vh) rotate(540deg); opacity:0.2; }
+  }
+
+  /* =========================================================
+     DISPLAY : status message + big digital countdown
+  ========================================================= */
+  .status{
+    min-height:22px;
+    font-size:0.95rem;
+    color: var(--gold);
+    letter-spacing:0.5px;
+    margin-bottom:6px;
+    font-weight:600;
+  }
+
+  .display{
+    font-family: var(--font-digital);
+    font-size: 4.2rem;
+    line-height:1;
+    font-weight:bold;
+    margin: 4px 0 18px;
+    color: var(--text-main);
+    text-shadow: 0 0 18px rgba(126,249,210,0.35);
+    min-height:70px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    letter-spacing:2px;
+  }
+  .display.liftoff{
+    color: var(--mint);
+    text-shadow: 0 0 26px rgba(126,249,210,0.7);
+    animation: pop 0.5s ease;
+  }
+  @keyframes pop{
+    0%{ transform:scale(0.7); opacity:0; }
+    60%{ transform:scale(1.12); opacity:1; }
+    100%{ transform:scale(1); }
+  }
+
+  /* =========================================================
+     CONTROLS : input + buttons
+  ========================================================= */
+  .controls{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  label{
+    font-size:0.85rem;
+    color:var(--text-soft);
+    text-align:left;
+    margin-left:4px;
+  }
+
+  input[type="number"]{
+    width:100%;
+    padding:12px 14px;
+    font-size:1.05rem;
+    font-family:var(--font-friendly);
+    border-radius:14px;
+    border:1px solid var(--glass-border);
+    background: rgba(255,255,255,0.08);
+    color:var(--text-main);
+    outline:none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  input[type="number"]::placeholder{ color: rgba(246,241,255,0.45); }
+  input[type="number"]:focus{
+    border-color: var(--pink);
+    box-shadow: 0 0 0 3px rgba(255,158,207,0.25);
+  }
+  input:disabled{ opacity:0.5; }
+
+  .error-msg{
+    color: var(--coral);
+    font-size:0.85rem;
+    min-height:18px;
+    text-align:left;
+    margin-left:4px;
+  }
+
+  button{
+    font-family:var(--font-friendly);
+    font-size:1rem;
+    font-weight:600;
+    padding:13px 18px;
+    border:none;
+    border-radius:16px;
+    cursor:pointer;
+    color:#2a1740;
+    background: linear-gradient(135deg, var(--gold), var(--pink));
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    box-shadow: 0 8px 20px rgba(255,158,207,0.25);
+  }
+  button:hover:not(:disabled){
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(255,158,207,0.35);
+    filter:brightness(1.05);
+  }
+  button:active:not(:disabled){
+    transform: translateY(0);
+  }
+  button:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+    box-shadow:none;
+  }
+
+  .again-btn{
+    display:none;
+    background: linear-gradient(135deg, var(--mint), #6fd6ff);
+  }
+
+  /* =========================================================
+     RESPONSIVE
+  ========================================================= */
+  @media (max-width:480px){
+    .card{ padding:22px 18px 26px; border-radius:22px; }
+    .display{ font-size:3.2rem; }
+    .scene{ height:180px; }
+  }
+
+  /* respect reduced motion preferences */
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- decorative background layers -->
+  <div class="nebula one"></div>
+  <div class="nebula two"></div>
+  <div id="stars"></div>
+
+  <div class="card">
+    <h1>Countdown to Liftoff 🚀</h1>
+    <p class="subtitle">Enter a number and launch your rocket!</p>
+
+    <!-- Launch scene: pad, robot, rocket -->
+    <div class="scene" id="scene">
+      <div class="pad"></div>
+
+      <div class="robot" aria-hidden="true">
+        <div class="antenna"></div>
+        <div class="head">
+          <div class="eye l"></div>
+          <div class="eye r"></div>
+        </div>
+        <div class="body"></div>
+        <div class="arm left"></div>
+        <div class="arm right"></div>
+      </div>
+
+      <div class="rocket-wrap" id="rocketWrap">
+        <div class="rocket">
+          <div class="nose"></div>
+          <div class="hull">
+            <div class="window"></div>
+            <div class="fin left"></div>
+            <div class="fin right"></div>
+          </div>
+          <div class="flame" id="flame"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- status + big countdown -->
+    <div class="status" id="status">Ready when you are</div>
+    <div class="display" id="display">--</div>
+
+    <!-- controls -->
+    <div class="controls">
+      <label for="countInput">Countdown number</label>
+      <input
+        type="number"
+        id="countInput"
+        placeholder="e.g. 10"
+        autocomplete="off"
+      />
+      <div class="error-msg" id="errorMsg"></div>
+
+      <button id="startBtn">Start Launch</button>
+      <button id="againBtn" class="again-btn">Launch Again</button>
+    </div>
+  </div>
+
+<script>
+/* =============================================================
+   STARFIELD SETUP
+   Purely decorative — sprinkles small twinkling dots.
+============================================================= */
+(function createStars(){
+  const starsContainer = document.getElementById('stars');
+  const STAR_COUNT = 70;
+  for (let i = 0; i < STAR_COUNT; i++){
+    const star = document.createElement('div');
+    star.className = 'star';
+    const size = Math.random() * 2 + 1; // 1px - 3px
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+    star.style.top = Math.random() * 100 + 'vh';
+    star.style.left = Math.random() * 100 + 'vw';
+    star.style.animationDelay = (Math.random() * 3) + 's';
+    starsContainer.appendChild(star);
+  }
+})();
+
+/* =============================================================
+   ELEMENT REFERENCES
+============================================================= */
+const countInput   = document.getElementById('countInput');
+const startBtn     = document.getElementById('startBtn');
+const againBtn     = document.getElementById('againBtn');
+const display      = document.getElementById('display');
+const statusEl     = document.getElementById('status');
+const errorMsg     = document.getElementById('errorMsg');
+const flame        = document.getElementById('flame');
+const rocketWrap   = document.getElementById('rocketWrap');
+const scene        = document.getElementById('scene');
+
+let countdownTimer = null; // holds the interval reference while running
+
+/* =============================================================
+   GENTLE BEEP SOUND (Web Audio API — no audio files needed)
+============================================================= */
+let audioCtx = null;
+function beep(frequency, duration){
+  // Lazily create the AudioContext (browsers require a user gesture first)
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  const oscillator = audioCtx.createOscillator();
+  const gainNode = audioCtx.createGain();
+
+  oscillator.type = 'sine';
+  oscillator.frequency.value = frequency;
+  gainNode.gain.value = 0.08; // keep it gentle, not jarring
+
+  oscillator.connect(gainNode);
+  gainNode.connect(audioCtx.destination);
+
+  oscillator.start();
+  // Fade out smoothly to avoid a harsh click at the end
+  gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+  oscillator.stop(audioCtx.currentTime + duration);
+}
+
+/* =============================================================
+   SMOKE PARTICLES
+   Small CSS circles spawned near the rocket base while counting.
+============================================================= */
+function spawnSmoke(){
+  const puff = document.createElement('div');
+  puff.className = 'smoke';
+  const size = Math.random() * 14 + 10;
+  puff.style.width = size + 'px';
+  puff.style.height = size + 'px';
+  puff.style.left = (Math.random() * 30 - 15) + 'px'; // scatter near rocket base
+  puff.style.setProperty('--drift', (Math.random() * 30 - 15) + 'px');
+  rocketWrap.appendChild(puff);
+  setTimeout(() => puff.remove(), 1600);
+}
+
+/* =============================================================
+   CONFETTI / SPARKLES  (after successful liftoff)
+============================================================= */
+function launchConfetti(){
+  const colors = ['#ffd97d', '#ff9ecf', '#7ef9d2', '#ff7a7a', '#a5c9ff'];
+  const CONFETTI_COUNT = 40;
+
+  for (let i = 0; i < CONFETTI_COUNT; i++){
+    const piece = document.createElement('div');
+    piece.className = 'confetti';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = (Math.random() * 1.5 + 2) + 's';
+    piece.style.animationDelay = (Math.random() * 0.6) + 's';
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 3500);
+  }
+}
+
+/* =============================================================
+   FLAME INTENSITY
+   Grows stronger as the countdown approaches zero.
+============================================================= */
+function updateFlame(current, total){
+  flame.classList.remove('small', 'medium', 'large');
+  const remainingRatio = current / total;
+
+  if (remainingRatio > 0.6) {
+    flame.classList.add('small');
+  } else if (remainingRatio > 0.25) {
+    flame.classList.add('medium');
+  } else {
+    flame.classList.add('large');
+  }
+}
+
+/* =============================================================
+   ENCOURAGING STATUS MESSAGES
+   Purely cosmetic text layered on top of the original logic —
+   it does not change what number is displayed or when.
+============================================================= */
+function updateStatusMessage(current, total){
+  const remainingRatio = current / total;
+
+  if (remainingRatio > 0.75) {
+    statusEl.textContent = 'Systems Ready';
+  } else if (remainingRatio > 0.5) {
+    statusEl.textContent = 'Fuel Loaded';
+  } else if (remainingRatio > 0.2) {
+    statusEl.textContent = 'Final Checks';
+  } else {
+    statusEl.textContent = 'Ignition...';
+  }
+}
+
+/* =============================================================
+   UI STATE HELPERS
+============================================================= */
+function setControlsDisabled(disabled){
+  countInput.disabled = disabled;
+  startBtn.disabled = disabled;
+}
+
+function resetScene(){
+  rocketWrap.classList.remove('launching', 'hidden-after');
+  flame.classList.remove('small', 'medium', 'large');
+  display.classList.remove('liftoff');
+}
+
+/* =============================================================
+   CORE COUNTDOWN LOGIC
+   This mirrors the original Python program exactly:
+
+     if count > 0:
+         for i in range(count, 0, -1):
+             print(i)
+             time.sleep(1)
+         print('Liftoff')
+     else:
+         print friendly error
+
+   Everything else in this file (flames, smoke, sounds, confetti)
+   is presentation layered on top — the countdown behavior itself
+   is untouched.
+============================================================= */
+function startCountdown(){
+  const rawValue = countInput.value;
+  const count = parseInt(rawValue, 10);
+
+  errorMsg.textContent = '';
+
+  // ---- Validation branch: 0 or negative (or empty/not a number) ----
+  if (isNaN(count) || count <= 0) {
+    errorMsg.textContent = "Sorry, negative number can't countdown 🙂 Try a positive number!";
+    display.textContent = '--';
+    statusEl.textContent = 'Ready when you are';
+    return;
+  }
+
+  // ---- Valid countdown branch ----
+  const total = count;
+  let current = count;
+
+  resetScene();
+  setControlsDisabled(true);
+  againBtn.style.display = 'none';
+
+  display.textContent = current;
+  updateStatusMessage(current, total);
+  updateFlame(current, total);
+  beep(440, 0.12); // first tick sound
+
+  countdownTimer = setInterval(() => {
+    current -= 1;
+
+    if (current > 0) {
+      // Display every number, same as print(i) in the Python loop
+      display.textContent = current;
+      updateStatusMessage(current, total);
+      updateFlame(current, total);
+
+      // beep pitch rises slightly as we get closer to zero
+      const pitch = 440 + (total - current) * 12;
+      beep(pitch, 0.12);
+
+      // smoke puffs during the final stretch for extra drama
+      if (current <= Math.max(3, Math.ceil(total * 0.3))) {
+        spawnSmoke();
+      }
+    } else {
+      // Countdown finished -> print('Liftoff')
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+
+      display.textContent = 'Liftoff!';
+      display.classList.add('liftoff');
+      statusEl.textContent = 'We have Liftoff!';
+      beep(880, 0.35);
+
+      // keep some smoke going briefly at launch moment
+      spawnSmoke();
+      spawnSmoke();
+
+      // send the rocket flying, then reveal the "Launch Again" button
+      requestAnimationFrame(() => {
+        rocketWrap.classList.add('launching');
+      });
+      launchConfetti();
+
+      setTimeout(() => {
+        rocketWrap.classList.add('hidden-after');
+      }, 2200);
+
+      setTimeout(() => {
+        setControlsDisabled(false);
+        againBtn.style.display = 'block';
+      }, 600);
+    }
+  }, 1000); // once every second, matching time.sleep(1)
+}
+
+/* =============================================================
+   RESET FOR "LAUNCH AGAIN"
+============================================================= */
+function resetForNewLaunch(){
+  if (countdownTimer) clearInterval(countdownTimer);
+  countdownTimer = null;
+
+  resetScene();
+  display.textContent = '--';
+  statusEl.textContent = 'Ready when you are';
+  errorMsg.textContent = '';
+  countInput.value = '';
+  setControlsDisabled(false);
+  againBtn.style.display = 'none';
+  countInput.focus();
+}
+
+/* =============================================================
+   EVENT LISTENERS
+============================================================= */
+startBtn.addEventListener('click', startCountdown);
+againBtn.addEventListener('click', resetForNewLaunch);
+
+// Press Enter inside the input to start the countdown
+countInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !countInput.disabled) {
+    startCountdown();
+  }
+});
+</script>
+</body>
+</html>
